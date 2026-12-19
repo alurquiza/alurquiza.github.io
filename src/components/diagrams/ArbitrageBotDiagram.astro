@@ -1,0 +1,30 @@
+<svg class="diagram" viewBox="0 0 400 344" role="img" aria-labelledby="arbitrage-bot-diagram">
+  <title id="arbitrage-bot-diagram">The trading loop (monitor, evaluator, executor) reads offers from the marketplace API, sends trades to it and keeps state in SQLite. The Telegram bot and the management API run beside it in the same process. The Android app connects through the management API.</title>
+
+  <rect class="node" x="0" y="0" width="190" height="62" rx="3" />
+  <text class="name" x="95" y="27">Marketplace API</text>
+  <text class="note" x="95" y="48">offers and trades</text>
+  <path class="tip" d="M89 72h12l-6-9z" /><path class="edge" d="M95 71V102" /><path class="tip" d="M89 101h12l-6 9z" />
+
+  <rect class="node" x="210" y="0" width="190" height="62" rx="3" />
+  <text class="name" x="305" y="27">SQLite</text>
+  <text class="note" x="305" y="48">inventory and history</text>
+  <path class="tip" d="M299 72h12l-6-9z" /><path class="edge" d="M305 71V102" /><path class="tip" d="M299 101h12l-6 9z" />
+
+  <rect class="hub" x="0" y="110" width="400" height="62" rx="3" />
+  <text class="name on-hub" x="200" y="137">Trading loop</text>
+  <text class="note on-hub" x="200" y="158">monitor, evaluator, executor</text>
+
+  <path class="tip" d="M89 182h12l-6-9z" /><path class="edge" d="M95 181V212" /><path class="tip" d="M89 211h12l-6 9z" />
+  <rect class="node" x="0" y="220" width="190" height="62" rx="3" />
+  <text class="name" x="95" y="247">Telegram bot</text>
+  <text class="note" x="95" y="268">alerts and commands</text>
+
+  <path class="tip" d="M299 182h12l-6-9z" /><path class="edge" d="M305 181V212" /><path class="tip" d="M299 211h12l-6 9z" />
+  <rect class="node" x="210" y="220" width="190" height="62" rx="3" />
+  <text class="name" x="305" y="247">Management API</text>
+  <text class="note" x="305" y="268">authenticated</text>
+  <path class="tip" d="M299 292h12l-6-9z" /><path class="edge" d="M305 291V312" /><path class="tip" d="M299 311h12l-6 9z" />
+
+  <text class="name" x="305" y="338">Android app</text>
+</svg>

@@ -1,0 +1,65 @@
+---
+import AchievementList from '../components/AchievementList.astro';
+import CareerBoard from '../components/CareerBoard.astro';
+import EducationList from '../components/EducationList.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import Hero from '../components/Hero.astro';
+import OtherWork from '../components/OtherWork.astro';
+import ProjectEntry from '../components/ProjectEntry.astro';
+import SkillList from '../components/SkillList.astro';
+import { profile } from '../data/profile';
+import { projects } from '../data/projects';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { name, role, location, tagline, about, links } = profile;
+---
+
+<BaseLayout title={`${name}, ${role}`} description={`${name}, ${role} in ${location}. ${tagline}`}>
+  <Hero />
+  <CareerBoard />
+
+  <section class="section" id="about">
+    <div class="row">
+      <h2>About</h2>
+      <div class="prose">{about.map((paragraph) => <p>{paragraph}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="row"><h2>Projects</h2></div>
+    {projects.map((project) => <ProjectEntry project={project} />)}
+    <OtherWork />
+  </section>
+
+  <section class="section" id="experience">
+    <div class="row"><h2>Experience</h2></div>
+    <ExperienceList />
+  </section>
+
+  <section class="section" id="achievements">
+    <div class="row"><h2>Competitive programming and community</h2></div>
+    <AchievementList />
+  </section>
+
+  <section class="section" id="skills">
+    <div class="row"><h2>Skills</h2></div>
+    <SkillList />
+  </section>
+
+  <section class="section" id="education">
+    <div class="row"><h2>Education and languages</h2></div>
+    <EducationList />
+  </section>
+
+  <section class="section" id="contact">
+    <div class="row">
+      <h2>Contact</h2>
+      <div class="actions">
+        <a class="button button-primary" href={links.email}>Email</a>
+        <a class="button" href={links.cv}>Download CV</a>
+        <a href={links.linkedin}>LinkedIn</a>
+        <a href={links.github}>GitHub</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

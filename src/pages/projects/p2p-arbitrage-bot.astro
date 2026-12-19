@@ -1,0 +1,59 @@
+---
+import ArbitrageBotDiagram from '../../components/diagrams/ArbitrageBotDiagram.astro';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+---
+
+<ProjectLayout slug="p2p-arbitrage-bot">
+  <section class="section row">
+    <h2>The problem</h2>
+    <div class="prose">
+      <p>On a peer-to-peer marketplace, people post buy and sell offers at their own prices. Sometimes one can be filled from another at a profit, until somebody else takes it. I wanted a program to watch for those pairs on my account, and to hold back when it is unsure.</p>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>What I built</h2>
+    <div class="prose">
+      <ul>
+        <li>The monitor polls the marketplace for offers.</li>
+        <li>The evaluator filters offers, works out profit after fees and ranks the possible trades.</li>
+        <li>The executor checks inventory and request limits, skips trades the balance cannot fund, then requests the trade.</li>
+        <li>A Telegram bot and a native Android app let me follow trades, settle them, correct inventory and pause trading.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Architecture</h2>
+    <div class="prose">
+      <ArbitrageBotDiagram />
+      <ul>
+        <li>One Python process runs the trading loop, the Telegram bot and the management API. The Android app is a client of that API.</li>
+        <li>Trading rules live in the daemon, not in the frontends.</li>
+        <li>SQLite holds quantities, average cost and reservations. Stock is reserved before a trade request goes out, so two trades cannot spend the same units.</li>
+        <li>Automatic execution is off by default, and I turned it on in production. It is a startup setting that neither frontend can change. With it off, the bot sends me the trades it finds instead of making them.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Hard parts</h2>
+    <div class="prose">
+      <h3>A request with no clear answer</h3>
+      <p>A connection can drop mid-request. The bot saves its intent first; if that fails, it does not send. When the answer is missing, it reads the offer back. If the result is still unknown, it sets those offers aside and leaves the decision to me.</p>
+      <h3>Two requests for one trade</h3>
+      <p>A paired trade takes two requests, and the marketplace limits how often I can send them. The bot counts its own requests and skips a pair unless there is room for both. The second goes out only after the first is confirmed.</p>
+      <h3>Speed without skipping checks</h3>
+      <p>Other people want the same offers, so I keep slow work out of the sending path. Market history and diagnostics are written after the trading step, while the safety checks stay before it.</p>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Engineering practice</h2>
+    <div class="prose">
+      <p>The repository has about 850 commits since June 2026 and about 6,000 Python test functions. The full run has two passes: the suite in parallel, then the latency benchmark alone, so load does not distort it.</p>
+      <p>The daemon runs in Docker Compose on a VPS, with a health check that fails when market cycles stop completing.</p>
+      <p>I work with AI coding agents, and most commits credit Claude as co-author. Their shared instruction file puts safety and request limits ahead of speed and features.</p>
+    </div>
+  </section>
+</ProjectLayout>

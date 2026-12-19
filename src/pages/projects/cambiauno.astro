@@ -1,0 +1,59 @@
+---
+import CambiaUnoDiagram from '../../components/diagrams/CambiaUnoDiagram.astro';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+---
+
+<ProjectLayout slug="cambiauno">
+  <section class="section row">
+    <h2>The problem</h2>
+    <div class="prose">
+      <p>A customer wants to send money and know, before paying, how much will arrive. They pay with a digital-wallet balance or USDT (BEP-20), and a person completes the delivery. The service has to keep the quote, the payment, the stock and the delivery in agreement.</p>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>What I built</h2>
+    <div class="prose">
+      <ul>
+        <li>The customer site shows a live quote, takes the order and lets the customer follow it.</li>
+        <li>The private operator PWA lists paid orders and records each delivery.</li>
+        <li>The backend owns quotes, orders, payments and the amounts shown on screen.</li>
+        <li>A scheduler runs the recurring work, such as reading payments and reconciling orders.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Architecture</h2>
+    <div class="prose">
+      <CambiaUnoDiagram />
+      <ul>
+        <li>Stock and pricing data come from a separate service. CambiaUno never touches its database.</li>
+        <li>The quoting engine is a pure function with decimal arithmetic and explicit rounding. The same inputs give the same quote.</li>
+        <li>Each order keeps the quote it was created with, including the version of the pricing rules.</li>
+        <li>External systems sit behind interfaces, so tests can replace them with fakes.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Hard parts</h2>
+    <div class="prose">
+      <h3>One order, two systems</h3>
+      <p>The order lives in CambiaUno and its stock reservation lives in the other service, with no shared transaction. The order follows a written contract: it is saved with its own reference before the first call, and a missing answer is never read as “it did not happen”. The backend asks by reference before it tries again, and the customer sees payment instructions only once the reservation is confirmed.</p>
+      <h3>When a payment counts</h3>
+      <p>The backend sees a USDT transfer some time after the customer sends it. I compare the block’s timestamp with the order’s deadline, so a payment made on time is still recognised as on time if I see it late. Each transfer is stored once, even if blocks are read again.</p>
+      <h3>A phone with the wrong time</h3>
+      <p>A phone clock can be an hour off. A countdown based on it once showed a valid order as expired, so countdowns now follow the server’s time, taken from its responses.</p>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Engineering practice</h2>
+    <div class="prose">
+      <p>I split the first version into phases, each with a written plan. Decisions are numbered, and code comments and commits cite them. The rule is to mark a task done only with evidence. The service opened as an invitation pilot on 27 October 2026.</p>
+      <p>The repository has about 200 commits since September 2026 and about 950 Python test functions. End-to-end tests run the backend against the real service instead of a fake, and drop requests or responses on purpose. Playwright covers both frontends.</p>
+      <p>An AI coding agent, working in a loop from the approved plans, wrote most of the first version. I answered its open questions and accepted the work phase by phase. Most commits credit Claude as co-author.</p>
+    </div>
+  </section>
+</ProjectLayout>

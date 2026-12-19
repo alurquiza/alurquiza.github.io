@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found | Alben Luis Urquiza Rojas" description="This address does not match any page on the portfolio of Alben Luis Urquiza Rojas. Go back to the home page.">
+  <section class="not-found row">
+    <div>
+      <h1>Page not found</h1>
+      <p class="lead">This address does not match any page on the site.</p>
+      <p class="actions"><a class="button button-primary" href="/">Go to the home page</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-top: 2.5rem;
+  }
+
+  .not-found .lead {
+    margin-top: 1.25rem;
+  }
+
+  .not-found .actions {
+    margin-top: 1.75rem;
+  }
+</style>

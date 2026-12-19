@@ -1,0 +1,59 @@
+---
+import HermesDiagram from '../../components/diagrams/HermesDiagram.astro';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+---
+
+<ProjectLayout slug="hermes-assistant">
+  <section class="section row">
+    <h2>The problem</h2>
+    <div class="prose">
+      <p>I run several services on a VPS. I wanted to ask about them, get reports and restart some of them from Telegram, without giving an AI agent control of the whole server. My log review also depended on a scheduled job on my Mac.</p>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>What I built</h2>
+    <div class="prose">
+      <p>Hermes is an existing agent. I did not write it. I deployed it and built the parts around it:</p>
+      <ul>
+        <li>The deployment: Docker Compose configuration and scripts to prepare the server, check the repository and deploy.</li>
+        <li>The ops bridge: a small Python service between the agent and my other services.</li>
+        <li>Report scripts for the agent’s scheduler: a log review of my projects and a daily data report.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Architecture</h2>
+    <div class="prose">
+      <HermesDiagram />
+      <ul>
+        <li>The agent runs in Docker with a CPU and memory cap, so it can share the machine with the other services.</li>
+        <li>The agent container has no Docker socket. It asks the bridge for status, logs and restarts.</li>
+        <li>The bridge restarts only the services that the allow-list marks as restartable. The others are not restartable through it.</li>
+        <li>A daily job saves a redacted snapshot to a private repository.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Hard parts</h2>
+    <div class="prose">
+      <h3>Useful access without full access</h3>
+      <p>Access to the Docker socket means control over the containers on the machine. I removed it from the agent, which now asks the bridge for a few fixed operations instead. Restarts are written to an audit log, and repeated restarts are limited.</p>
+      <h3>Logs that carry private data</h3>
+      <p>Logs can carry private data. The bridge redacts known patterns before it returns a log, and the review script applies the same redaction again. Redaction can also hide the detail that explains a rare error, so each report says so.</p>
+      <h3>Reports that do not claim too much</h3>
+      <p>When the bridge could not read a log, the error message was scanned as if it were part of that log. Now the report says the log was unavailable. Each report also lists what its evidence does not prove: an external service that responds may still give wrong results.</p>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Engineering practice</h2>
+    <div class="prose">
+      <p>This is a small repository: 17 commits from May to November 2026, 13 of them in the first week. It has about 50 Python tests. Some cover the bridge and the log review. Others check the configuration itself, for example that the agent container has no Docker socket.</p>
+      <p>One script deploys the repository to the VPS without overwriting the agent’s existing schedules. The upgrade notes include a backup and a way to roll back.</p>
+      <p>The log review is plain Python and calls no AI model. An instruction file gives coding agents the project’s structure, test commands and security rules.</p>
+    </div>
+  </section>
+</ProjectLayout>

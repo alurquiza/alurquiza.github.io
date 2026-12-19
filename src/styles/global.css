@@ -1,0 +1,490 @@
+/* Tokens: six colours per scheme, plus three medal colours shared by both. */
+:root {
+  --ground: #ffffff;
+  --ink: #20163a;
+  --muted: #5f5675;
+  --track: #f0ecf8;
+  --soft: #d8ccf2;
+  --accent: #5b21b6;
+
+  --gold: #e2b13c;
+  --silver: #bfc3cc;
+  --bronze: #cf8b5a;
+  --medal-ink: #20163a;
+
+  --rail: 17.5rem;
+  --gutter: 2.5rem;
+  --measure: 38rem;
+
+  --text-small: 1.0625rem;
+  --text-body: 1.1875rem;
+  --text-lead: clamp(1.3125rem, 1.2rem + 0.5vw, 1.5rem);
+  --text-h3: 1.625rem;
+  --text-h2: clamp(2.125rem, 1.8rem + 1.4vw, 2.75rem);
+  --text-h1: clamp(2.625rem, 1.6rem + 4.6vw, 4.75rem);
+
+  --radius: 3px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #1c1330;
+    --ink: #f1edfa;
+    --muted: #b9aed3;
+    --track: #2c2148;
+    --soft: #4a3a78;
+    --accent: #bba0ff;
+  }
+}
+
+/* Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: 'Alegreya Sans', 'Gill Sans', 'Trebuchet MS', sans-serif;
+  font-size: var(--text-body);
+  font-variant-numeric: lining-nums;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-h1);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: var(--text-h2);
+}
+
+h3 {
+  font-size: var(--text-h3);
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}
+
+/* Page width and the shared axis: keys in the rail, values beside it. */
+.site-header,
+.site-footer,
+main {
+  max-width: 68.5rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.row {
+  display: grid;
+  gap: 0.25rem var(--gutter);
+}
+
+.key {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+/* A printed page is narrower than 56rem but keeps the two columns. */
+@media (min-width: 56rem), print {
+  .row {
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .row > :only-child {
+    grid-column: 2;
+  }
+}
+
+/* Skip link: off screen until it takes focus. */
+.skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 1.25rem;
+  padding: 0.55rem 1.1rem;
+  background: var(--accent);
+  color: var(--ground);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--radius);
+  transform: translateY(-300%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Header and footer */
+.site-header {
+  padding-block: 1.25rem;
+}
+
+.site-name {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-name:hover {
+  text-decoration: underline;
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+.site-header nav a {
+  padding-block: 0.25rem;
+  text-decoration: none;
+}
+
+.site-header nav a[aria-current='page'] {
+  font-weight: 700;
+}
+
+.site-header nav a:hover {
+  text-decoration: underline;
+}
+
+.site-footer {
+  margin-top: 6rem;
+  padding-block: 1.5rem 2.5rem;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+/* Shared primitives */
+.lead {
+  max-width: var(--measure);
+  font-size: var(--text-lead);
+  line-height: 1.35;
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-top: 0.9em;
+}
+
+.prose ul {
+  padding-left: 1.1em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.button {
+  padding: 0.55rem 1.1rem;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--track);
+}
+
+.button-primary,
+.button-primary:hover {
+  background: var(--accent);
+  color: var(--ground);
+}
+
+.button-primary:hover {
+  text-decoration: underline;
+}
+
+/* Sections and lists shared by the home page and the CV. */
+.section {
+  margin-top: 5.5rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.section > .row:first-child:not(:only-child) {
+  margin-bottom: 1.75rem;
+}
+
+.section > .row:only-child {
+  row-gap: 1rem;
+}
+
+.entry + .entry {
+  margin-top: 2.75rem;
+}
+
+.entry .prose {
+  margin-top: 0.5rem;
+}
+
+.entry .stack {
+  margin-top: 0.6rem;
+}
+
+.entry .stack + p {
+  margin-top: 0.4rem;
+}
+
+.project-title {
+  font-size: 1.875rem;
+}
+
+.org {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.plain {
+  padding: 0;
+  list-style: none;
+}
+
+.plain li + li {
+  margin-top: 0.4em;
+}
+
+.pairs .row + .row {
+  margin-top: 1rem;
+}
+
+.pairs dd {
+  max-width: var(--measure);
+}
+
+/* Technologies as one wrapping line of words, not as pills. */
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1em;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+  list-style: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Architecture diagrams: inline SVG, viewBox 400 wide, drawn top to bottom. */
+.diagram {
+  width: 100%;
+  max-width: 26rem;
+  font-size: 19px;
+}
+
+.diagram text {
+  fill: currentColor;
+  text-anchor: middle;
+}
+
+.diagram .start {
+  text-anchor: start;
+}
+
+.diagram .name {
+  font-weight: 700;
+}
+
+.diagram .note {
+  fill: var(--muted);
+  font-size: 17px;
+}
+
+.diagram .node {
+  fill: var(--track);
+}
+
+.diagram .hub {
+  fill: var(--accent);
+}
+
+.diagram .on-hub {
+  fill: var(--ground);
+}
+
+.diagram .edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.diagram .tip {
+  fill: var(--muted);
+}
+
+/* Print: A4, black on white, whatever the reader's colour scheme. */
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+@media print {
+  :root {
+    --ground: #ffffff;
+    --ink: #000000;
+    --muted: #000000;
+    --track: #f0ecf8;
+    --soft: #d8ccf2;
+    --accent: #000000;
+
+    --rail: 38mm;
+    --gutter: 6mm;
+    --measure: none;
+
+    --text-small: 9.5pt;
+    --text-body: 10pt;
+    --text-lead: 11pt;
+    --text-h3: 11pt;
+    --text-h2: 13pt;
+    --text-h1: 22pt;
+
+    color-scheme: light;
+  }
+
+  body {
+    line-height: 1.35;
+    /* Gives text extraction a gap to read as a space between words. */
+    word-spacing: 0.05em;
+  }
+
+  /* The screen heading has negative tracking, which some text extractors read as missing spaces. */
+  h1 {
+    letter-spacing: 0;
+    word-spacing: 0.12em;
+  }
+
+  .skip-link,
+  .site-header,
+  .site-footer {
+    display: none;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .section {
+    margin-top: 6mm;
+  }
+
+  .section > .row:first-child:not(:only-child) {
+    margin-bottom: 2mm;
+  }
+
+  .entry + .entry {
+    margin-top: 3.5mm;
+  }
+
+  .entry .prose,
+  .entry .stack,
+  .entry .stack + p {
+    margin-top: 0.5mm;
+  }
+
+  .project-title {
+    font-size: var(--text-h3);
+  }
+
+  .pairs .row + .row {
+    margin-top: 1.2mm;
+  }
+
+  .plain li + li {
+    margin-top: 0;
+  }
+
+  .entry,
+  .pairs .row,
+  .section > .row:only-child {
+    break-inside: avoid;
+  }
+
+  h3,
+  .section > .row:first-child:not(:only-child) {
+    break-after: avoid;
+  }
+}

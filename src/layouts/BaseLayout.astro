@@ -1,0 +1,59 @@
+---
+import '@fontsource/alegreya-sans/latin-400.css';
+import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/alegreya-sans/latin-800.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+
+// The 404 page is served at whatever address was mistyped, so it has no canonical address of its own.
+const indexable = !Astro.url.pathname.startsWith('/404');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const onCv = Astro.url.pathname.startsWith('/cv');
+const image = new URL('/og.png', Astro.site).href;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {indexable && <link rel="canonical" href={canonical} />}
+    {indexable && (
+      <>
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Alben Luis Urquiza Rojas" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:alt" content="Alben Luis Urquiza Rojas, Full-Stack Software Engineer" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+    {!indexable && <meta name="robots" content="noindex" />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header row">
+      <a class="site-name" href="/">Alben Urquiza</a>
+      <nav aria-label="Main">
+        <a href="/#projects">Projects</a>
+        <a href="/#experience">Experience</a>
+        <a href="/#contact">Contact</a>
+        <a href="/cv/" aria-current={onCv ? 'page' : undefined}>CV</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer row">
+      <p>Alben Luis Urquiza Rojas</p>
+    </footer>
+  </body>
+</html>

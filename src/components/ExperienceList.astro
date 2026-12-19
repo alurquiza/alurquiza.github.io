@@ -1,0 +1,14 @@
+---
+import { experience } from '../data/experience';
+---
+
+{experience.map(({ role, org, dates, text }) => (
+  <article class="entry row">
+    <p class="key">{dates}</p>
+    <div>
+      <h3>{role}</h3>
+      <p class="org">{org}</p>
+      <p class="prose">{text}</p>
+    </div>
+  </article>
+))}

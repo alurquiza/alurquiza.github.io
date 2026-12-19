@@ -1,0 +1,33 @@
+<svg class="diagram" viewBox="0 0 400 392" role="img" aria-labelledby="hermes-diagram">
+  <title id="hermes-diagram">I talk to the Hermes agent on Telegram. Jobs run by the agent’s scheduler send reports to Telegram and redacted snapshots to a private repository. The agent and the jobs reach my other services through the ops bridge, which reads status and logs and restarts allow-listed services.</title>
+
+  <rect class="node" x="0" y="0" width="400" height="62" rx="3" />
+  <text class="name" x="200" y="27">Telegram</text>
+  <text class="note" x="200" y="48">private chat with me</text>
+  <path class="tip" d="M89 72h12l-6-9z" /><path class="edge" d="M95 71V102" /><path class="tip" d="M89 101h12l-6 9z" />
+  <path class="tip" d="M299 72h12l-6-9z" /><path class="edge" d="M305 71V110" />
+
+  <rect class="node" x="0" y="110" width="190" height="62" rx="3" />
+  <text class="name" x="95" y="137">Hermes agent</text>
+  <text class="note" x="95" y="158">capped container</text>
+  <path class="edge" d="M95 172V212" /><path class="tip" d="M89 211h12l-6 9z" />
+
+  <rect class="node" x="210" y="110" width="190" height="62" rx="3" />
+  <text class="name" x="305" y="137">Scheduled jobs</text>
+  <text class="note" x="305" y="158">agent’s scheduler</text>
+  <path class="edge" d="M230 172V212" /><path class="tip" d="M224 211h12l-6 9z" />
+  <path class="edge" d="M338 172V212" /><path class="tip" d="M332 211h12l-6 9z" />
+
+  <rect class="hub" x="0" y="220" width="250" height="62" rx="3" />
+  <text class="name on-hub" x="125" y="247">Ops bridge</text>
+  <text class="note on-hub" x="125" y="268">allow-list for restarts</text>
+  <path class="edge" d="M125 282V322" /><path class="tip" d="M119 321h12l-6 9z" />
+
+  <rect class="node" x="276" y="220" width="124" height="62" rx="3" />
+  <text class="name" x="338" y="247">Private repo</text>
+  <text class="note" x="338" y="268">snapshots</text>
+
+  <rect class="node" x="0" y="330" width="250" height="62" rx="3" />
+  <text class="name" x="125" y="357">My other services</text>
+  <text class="note" x="125" y="378">status, logs, restarts</text>
+</svg>

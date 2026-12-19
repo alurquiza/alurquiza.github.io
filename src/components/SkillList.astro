@@ -1,0 +1,7 @@
+---
+import { skillGroups } from '../data/skills';
+---
+
+<dl class="pairs">
+  {skillGroups.map(({ group, items }) => <div class="row"><dt class="key">{group}</dt><dd>{items.join(', ')}</dd></div>)}
+</dl>

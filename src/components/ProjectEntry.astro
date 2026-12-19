@@ -1,0 +1,24 @@
+---
+import StackList from './StackList.astro';
+import { linkText } from '../data/link-text';
+import type { projects } from '../data/projects';
+
+interface Props {
+  project: (typeof projects)[number];
+  /** Where the title links. The CV passes the public address, because it is also printed. */
+  href?: string;
+}
+
+const { project, href = `/projects/${project.slug}/` } = Astro.props;
+const { title, summary, period, stack, link } = project;
+---
+
+<article class="entry row">
+  <p class="key">{period}</p>
+  <div>
+    <h3 class="project-title"><a href={href}>{title}</a></h3>
+    <p class="prose">{summary}</p>
+    <StackList items={stack} />
+    {link && <p><a href={link}>{linkText(link)}</a></p>}
+  </div>
+</article>

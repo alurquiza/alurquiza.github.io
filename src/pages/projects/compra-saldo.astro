@@ -1,0 +1,58 @@
+---
+import CompraSaldoDiagram from '../../components/diagrams/CompraSaldoDiagram.astro';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+---
+
+<ProjectLayout slug="compra-saldo">
+  <section class="section row">
+    <h2>The problem</h2>
+    <div class="prose">
+      <p>A customer picks an amount in Telegram and pays by bank transfer or from a digital-wallet balance. The top-up itself is a USSD command, so it has to run on a real phone on the carrier network.</p>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>What I built</h2>
+    <div class="prose">
+      <p>Four components in one repository:</p>
+      <ul>
+        <li>The server owns prices, orders, payments, the job queue and every state change.</li>
+        <li>The Telegram bot is the storefront and admin console. It stores no business data.</li>
+        <li>The Android agent runs on the phones that make the transfers.</li>
+        <li>The bank-movement scraper supplies bank movements to the server as data. It makes no approval decision.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Architecture</h2>
+    <div class="prose">
+      <CompraSaldoDiagram />
+      <ul>
+        <li>All traffic goes through the server. The bot and the Android agent never talk to each other.</li>
+        <li>Once a payment is approved, the server queues a job. A phone leases it, runs the USSD command after a person taps to confirm, and reports the result.</li>
+        <li>Wallet payments are approved when the provider’s record matches the order exactly. Bank payments go to an operator for review.</li>
+        <li>Order creation, payment submissions and the phones’ job reports carry an idempotency key.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Hard parts</h2>
+    <div class="prose">
+      <h3>A transfer with no clear answer</h3>
+      <p>The USSD dialog can close before the app reads the result. An unread dialog is not proof that the transfer failed, so I made it a separate unresolved state. The app looks for the carrier’s confirmation SMS and, if there is none, asks the person at the phone whether the transfer went through.</p>
+      <h3>Bank matches are evidence, not approval</h3>
+      <p>A bank movement can match a payment only partly, or several movements can fit. An approved payment leads to a real transfer, so I treat bank movements as evidence and leave the decision to an operator.</p>
+    </div>
+  </section>
+
+  <section class="section row">
+    <h2>Engineering practice</h2>
+    <div class="prose">
+      <p>The repository has about 160 commits, from April to November 2026. All four components have automated tests. The project rule for a bug is to reproduce it in a test first.</p>
+      <p>The server, bot and database run in Docker Compose on a VPS. The bot checks the server’s health every minute, and an outside monitor alerts me when the checks stop arriving.</p>
+      <p>I use Codex, Claude Code and OpenCode on the same code. They share one set of architecture and business-rule documents, and the project rule is to update them together with the code.</p>
+    </div>
+  </section>
+</ProjectLayout>

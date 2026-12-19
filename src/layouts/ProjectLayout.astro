@@ -1,0 +1,97 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import StackList from '../components/StackList.astro';
+import { linkText } from '../data/link-text';
+import { projects } from '../data/projects';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const project = projects.find((p) => p.slug === slug);
+if (!project) throw new Error(`No project with slug "${slug}" in src/data/projects.ts`);
+const {
+  title,
+  summary,
+  role = 'Solo: design, development, deployment and operation',
+  period,
+  status,
+  stack,
+  link,
+} = project;
+---
+
+<BaseLayout title={`${title} | Alben Luis Urquiza Rojas`} description={summary}>
+  <article class="case-study">
+    <header class="project-head row">
+      <h1>{title}</h1>
+      <p class="lead">{summary}</p>
+    </header>
+    <dl class="facts">
+      <div class="row"><dt class="key">Role</dt><dd>{role}</dd></div>
+      <div class="row"><dt class="key">Period</dt><dd>{period}</dd></div>
+      <div class="row"><dt class="key">Status</dt><dd>{status}</dd></div>
+      <div class="row"><dt class="key">Stack</dt><dd><StackList items={stack} /></dd></div>
+      {link && <div class="row"><dt class="key">Link</dt><dd><a href={link}>{linkText(link)}</a></dd></div>}
+    </dl>
+    <slot />
+    <p class="section row"><a href="/#projects">Back to projects</a></p>
+  </article>
+</BaseLayout>
+
+{/* Global because the sections arrive through the slot. Each one is
+    <section class="section row"><h2>…</h2><div class="prose">…</div></section>. */}
+<style is:global>
+  .case-study {
+    .project-head {
+      padding-top: 2.5rem;
+      row-gap: 1.25rem;
+    }
+
+    .facts {
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 2rem;
+    }
+
+    .facts .stack {
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .section {
+      align-items: start;
+      row-gap: 0.6rem;
+      margin-top: 3.5rem;
+    }
+
+    .section > a {
+      justify-self: start;
+    }
+
+    h2 {
+      font-size: var(--text-h3);
+    }
+
+    h3 {
+      font-size: 1.3125rem;
+    }
+
+    .prose .diagram {
+      margin-block: 0.5rem 1.75rem;
+    }
+
+    @media (min-width: 56rem), print {
+      .project-head > * {
+        grid-column: 2;
+      }
+    }
+
+    @media print {
+      h3 {
+        font-size: var(--text-h3);
+      }
+    }
+  }
+</style>

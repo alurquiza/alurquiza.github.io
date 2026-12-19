@@ -1,0 +1,159 @@
+---
+import { boardRows } from '../data/achievements';
+
+const items = boardRows.flatMap((row) => row.items);
+const first = Math.min(...items.map((item) => item.from));
+const last = Math.max(...items.map((item) => item.to));
+const years = Array.from({ length: last - first + 1 }, (_, i) => String(first + i));
+
+type Item = (typeof items)[number];
+
+// Study and work are bars whose label already holds the years; the rest are one-year cells.
+const isBar = ({ kind }: Item) => kind === 'study' || kind === 'work';
+
+// What a narrow screen shows: G, 2022–25, or 2024– for the work that continues.
+// It goes in a div, so that text extraction does not run it into the full label.
+function shortLabel(item: Item) {
+  if (!isBar(item)) return item.label[0];
+  return `${item.from}–${item.kind === 'work' ? '' : String(item.to).slice(2)}`;
+}
+---
+
+<section class="board" style={`--years:${years.length}`} aria-label={`Timeline, ${first} to ${last}`}>
+  <div class="board-row" aria-hidden="true">
+    <span></span>
+    <ol class="board-years">{years.map((year) => <li><span class="full">{year.slice(0, 2)}</span>{year.slice(2)}</li>)}</ol>
+  </div>
+  {boardRows.map((row) => (
+    <div class="board-row">
+      <p>{row.label}</p>
+      <ul class="board-track">
+        {row.items.map((item) => (
+          <li class={item.kind} style={`--from:${item.from - first + 1};--span:${item.to - item.from + 1}`}>
+            <span class="full">{item.label}</span><div class="short" aria-hidden="true">{shortLabel(item)}</div>
+            {!isBar(item) && <span class="visually-hidden">{` ${item.from}`}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</section>
+
+<style>
+  .board {
+    margin-top: 3rem;
+    font-size: var(--text-small);
+    line-height: 1.2;
+    print-color-adjust: exact;
+  }
+
+  .board-row {
+    display: grid;
+    gap: 0.2rem var(--gutter);
+  }
+
+  .board-row + .board-row {
+    margin-top: 0.6rem;
+  }
+
+  .board-years,
+  .board-track {
+    display: grid;
+    grid-template-columns: repeat(var(--years), minmax(0, 1fr));
+    padding: 0;
+    list-style: none;
+  }
+
+  .board-years {
+    color: var(--muted);
+    font-variant-numeric: lining-nums tabular-nums;
+    text-align: center;
+  }
+
+  .board li {
+    margin-right: 3px;
+  }
+
+  /* The empty cells are painted, so only years with something in them are list items. */
+  .board-track {
+    --year: calc(100% / var(--years));
+    background: repeating-linear-gradient(
+      to right,
+      var(--track) 0 calc(var(--year) - 3px),
+      transparent calc(var(--year) - 3px) var(--year)
+    );
+  }
+
+  .board-track li {
+    grid-row: 1;
+    grid-column: var(--from) / span var(--span);
+    padding-block: 0.4rem;
+    border-radius: var(--radius);
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .gold,
+  .silver,
+  .bronze {
+    color: var(--medal-ink);
+  }
+
+  .gold {
+    background: var(--gold);
+  }
+
+  .silver {
+    background: var(--silver);
+  }
+
+  .bronze {
+    background: var(--bronze);
+  }
+
+  .board-track .entered {
+    box-shadow: inset 0 0 0 2px var(--muted);
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .study {
+    background: var(--soft);
+  }
+
+  .work {
+    background: var(--accent);
+    color: var(--ground);
+  }
+
+  .short {
+    display: none;
+  }
+
+  /* Whole words no longer fit their cells. They stay in the text for screen readers. */
+  @media (max-width: 67.99rem) {
+    .full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .short {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 56rem), print {
+    .board-row {
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .board-row + .board-row {
+      margin-top: 3px;
+    }
+  }
+</style>

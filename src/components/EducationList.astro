@@ -1,0 +1,10 @@
+---
+import { profile } from '../data/profile';
+
+const languages = profile.languages.map(({ lang, level }) => `${lang} (${level})`).join(', ');
+---
+
+<dl class="pairs">
+  {profile.education.map(({ title, place, years }) => <div class="row"><dt class="key">{years}</dt><dd>{title}, {place}</dd></div>)}
+  <div class="row"><dt class="key">Languages</dt><dd>{languages}</dd></div>
+</dl>

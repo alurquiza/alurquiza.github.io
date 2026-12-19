@@ -1,0 +1,12 @@
+---
+import { otherWork } from '../data/projects';
+---
+
+<article class="entry row">
+  <p class="key">Other work</p>
+  <ul class="plain prose">
+    {otherWork.map(({ text, links }) => (
+      <li>{text}{links && <Fragment>: {links.map(({ label, href }, i) => <Fragment>{i > 0 && ' and '}<a href={href}>{label}</a></Fragment>)}.</Fragment>}</li>
+    ))}
+  </ul>
+</article>

@@ -1,0 +1,116 @@
+---
+import AchievementList from '../components/AchievementList.astro';
+import EducationList from '../components/EducationList.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import ProjectEntry from '../components/ProjectEntry.astro';
+import SkillList from '../components/SkillList.astro';
+import { linkText } from '../data/link-text';
+import { profile } from '../data/profile';
+import { projects } from '../data/projects';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Absolute, because the printed PDF would otherwise link to the server it was printed from.
+const publicUrl = (path: string) => new URL(path, Astro.site).href;
+
+const contacts = [profile.links.email, profile.links.linkedin, profile.links.github, publicUrl('/')].map((href) => ({
+  href,
+  text: linkText(href),
+}));
+---
+
+<BaseLayout
+  title={`CV | ${profile.name}`}
+  description={`Curriculum of ${profile.name}, ${profile.role} in ${profile.location}: experience, projects, awards, skills and education.`}
+>
+  <header class="cv-head row">
+    <div>
+      <h1>{profile.name}</h1>
+      <p class="cv-role">{profile.role}<br /><span>{profile.location}</span></p>
+      <p class="actions cv-download"><a class="button button-primary" href="/Alben_Urquiza_CV.pdf">Download PDF</a></p>
+      <ul class="cv-contacts">{contacts.map(({ href, text }) => <li><a href={href}>{text}</a></li>)}</ul>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="row">
+      <h2>Summary</h2>
+      <div class="prose">{profile.about.map((paragraph) => <p>{paragraph}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="row"><h2>Experience</h2></div>
+    <ExperienceList />
+  </section>
+
+  <section class="section">
+    <div class="row"><h2>Projects</h2></div>
+    {projects.map((project) => <ProjectEntry project={project} href={publicUrl(`/projects/${project.slug}/`)} />)}
+  </section>
+
+  <section class="section">
+    <div class="row"><h2>Competitive programming and community</h2></div>
+    <AchievementList />
+  </section>
+
+  <section class="section">
+    <div class="row"><h2>Skills</h2></div>
+    <SkillList />
+  </section>
+
+  <section class="section">
+    <div class="row"><h2>Education and languages</h2></div>
+    <EducationList />
+  </section>
+</BaseLayout>
+
+<style>
+  .cv-head {
+    padding-top: 2.5rem;
+  }
+
+  .cv-role {
+    margin-top: 1.25rem;
+    font-size: var(--text-lead);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .cv-role span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .cv-download {
+    margin-top: 1.5rem;
+  }
+
+  .cv-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-top: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media print {
+    .cv-download {
+      display: none;
+    }
+
+    .cv-head {
+      padding-top: 0;
+    }
+
+    .cv-role {
+      margin-top: 2mm;
+    }
+
+    .cv-contacts {
+      gap: 0 4mm;
+      margin-top: 1.5mm;
+      font-size: var(--text-small);
+    }
+  }
+</style>

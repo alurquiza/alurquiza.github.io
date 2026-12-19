@@ -1,0 +1,11 @@
+---
+import { awards, community } from '../data/achievements';
+---
+
+<dl class="pairs">
+  {awards.map(({ contest, result }) => <div class="row"><dt class="key">{contest}</dt><dd>{result}</dd></div>)}
+  <div class="row">
+    <dt class="key">Community</dt>
+    <dd><ul class="plain">{community.map((item) => <li>{item}</li>)}</ul></dd>
+  </div>
+</dl>

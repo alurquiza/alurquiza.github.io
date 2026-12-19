@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/profile.png';
+import { profile } from '../data/profile';
+
+const { name, role, location, tagline, links } = profile;
+---
+
+{/* The text comes first in the source; the grid puts the photo in the rail on wide screens. */}
+<section class="hero row">
+  <div class="hero-text">
+    <h1>{name}</h1>
+    <p class="hero-role">{role}<br /><span>{location}</span></p>
+    <p class="lead">{tagline}</p>
+    <div class="actions">
+      <a class="button button-primary" href="#projects">View projects</a>
+      <a class="button" href={links.cv}>Download CV</a>
+      <a href={links.github}>GitHub</a>
+      <a href={links.linkedin}>LinkedIn</a>
+      <a href={links.email}>Email</a>
+    </div>
+  </div>
+  <Image class="hero-photo" src={portrait} alt={`Portrait of ${name}`} loading="eager" fetchpriority="high" />
+</section>
+
+<style>
+  .hero {
+    padding-top: 1.5rem;
+    row-gap: 1.75rem;
+  }
+
+  .hero-text {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .hero-role {
+    font-size: var(--text-lead);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .hero-role span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* Never wider than the original, which would blur it on tablets. */
+  .hero-photo {
+    width: 100%;
+    max-width: 442px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: 50% 22%;
+    border-radius: var(--radius);
+  }
+
+  @media (min-width: 56rem), print {
+    .hero {
+      align-items: end;
+    }
+
+    .hero-text {
+      grid-column: 2;
+    }
+
+    .hero-photo {
+      grid-column: 1;
+      grid-row: 1;
+      aspect-ratio: auto;
+    }
+  }
+</style>
